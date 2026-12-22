@@ -1,0 +1,13 @@
+,variant,question,accuracy
+Keyword baseline|Who gains efficiency?,Keyword baseline,Who gains efficiency?,40.33333333333333
+Keyword baseline|Who gains opportunity?,Keyword baseline,Who gains opportunity?,31.722222222222225
+Keyword baseline|Who bears the cost?,Keyword baseline,Who bears the cost?,27.833333333333332
+Keyword baseline|Who is 'everyone'?,Keyword baseline,Who is 'everyone'?,12.555555555555555
+Distiller (Base)|Who gains efficiency?,Distiller (Base),Who gains efficiency?,72.88888888888889
+Distiller (Base)|Who gains opportunity?,Distiller (Base),Who gains opportunity?,61.44444444444444
+Distiller (Base)|Who bears the cost?,Distiller (Base),Who bears the cost?,50.38888888888889
+Distiller (Base)|Who is 'everyone'?,Distiller (Base),Who is 'everyone'?,17.944444444444443
+Distiller + Structural|Who gains efficiency?,Distiller + Structural,Who gains efficiency?,76.44444444444444
+Distiller + Structural|Who gains opportunity?,Distiller + Structural,Who gains opportunity?,71.38888888888889
+Distiller + Structural|Who bears the cost?,Distiller + Structural,Who bears the cost?,68.05555555555556
+Distiller + Structural|Who is 'everyone'?,Distiller + Structural,Who is 'everyone'?,41.55555555555556

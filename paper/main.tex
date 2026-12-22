@@ -1,0 +1,1232 @@
+% Alcohol Is All You Need
+% IEEE conference format (IEEEtran, conference mode).
+% Satirical manuscript: the institute is fictional, all worker-level data are
+% synthetic, and no alcohol was administered to anyone.  See the disclosure
+% footnote on page 1 and Appendix C.
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{textcomp}
+
+\input{results_macros.tex}
+
+\newcommand{\alphaact}{\ensuremath{\alpha}}
+\newcommand{\Distiller}{\textsc{Distiller}}
+
+\begin{document}
+
+\title{Alcohol Is All You Need:\\
+The Distiller Architecture for Human Anxiety Translation\\
+Under a Defective Short-Horizon Objective}
+
+\author{\IEEEauthorblockN{Josiah C. Calloway and Jiachen Jiang}
+\IEEEauthorblockA{\textit{Calloway Institute for Artificial Intelligence}\\
+\textit{and Human Studies}\\
+Shanghai, China}}
+
+\maketitle
+
+\begin{abstract}
+The dominant approaches to managing human anxiety are based on complex
+combinations of career development, financial planning, continuous learning,
+and existential reflection.  Such methods are expensive, sequential, and
+poorly parallelised across the eight principal sources of modern workplace
+distress.  We propose the \Distiller{}, a satirical encoder--decoder
+architecture in which an \textit{Alcohol} mechanism replaces attention:
+existential \textbf{Q}uestions are matched against knowledge of reality
+(\textbf{K}), and the resulting weights are applied to human
+\textbf{V}ulnerability, scaled by a fictional shielding coefficient
+$\alpha$.  We evaluate the architecture on a fully synthetic panel of
+\Nworkers{} simulated workers observed for \Nweeks{} weeks
+(\Nobs{} worker-weeks), using ordinary least squares, binary and ordinal
+logistic regression, Poisson, negative-binomial and zero-inflated count
+models, a discrete-time hazard model, within-worker fixed effects, and
+paired counterfactual ablations.  Under the conventional Friday-evening
+evaluation window, a unit increase in $\alpha$ is associated with
+\BetaAlphaEvening{} points of perceived anxiety and an odds ratio of
+\ORFineAlpha{} for the decoder output ``I'm fine.''  The objective problem
+index does not improve.  When the observation window is extended to the
+following morning, the sign reverses: $\alpha$ is associated with
+\BetaAlphaMorning{} points of next-morning anxiety,
+\BetaAlphaFunction{} points of functioning, a negative-binomial incidence
+rate ratio of \IRRNBAlpha{} for anxious intrusions, and a Monday-collapse
+hazard odds ratio of \ORHazardAlpha{}.  Removing the manager, rent pressure,
+or financial insecurity dominates the Alcohol module at every horizon, and
+the fully structural variant reduces next-morning anxiety from
+\BaseMorning{} to \StructMorning{}.  Surprisingly, removing the primary
+sources of anxiety proved more effective than suppressing awareness of
+their existence.  However, all performance improvements were observed to
+disappear the following morning.
+\end{abstract}
+
+\begin{IEEEkeywords}
+attention mechanism, satire, synthetic data, discrete choice models,
+count regression, discrete-time hazard, Goodhart's law, workplace anxiety,
+evaluation horizon
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{I}{n} 2017, Vaswani \textit{et al.} proposed the Transformer,
+an architecture based solely on attention mechanisms, dispensing with
+recurrence and convolution entirely \cite{vaswani2017}.  The model achieved
+28.4 BLEU on WMT 2014 English-to-German translation and taught machines,
+with considerable success, how to decide what to pay attention to.  Nine
+years later, the machines are increasingly capable of sustained attention.
+The humans who operate, compete with, and are evaluated against them report
+a different optimisation problem.
+
+The external facts are not in dispute, even if the architecture proposed
+below is.  Gallup's \textit{State of the Global Workplace: 2024 Report}
+found that 23\% of employees worldwide were engaged at work, while 41\%
+reported experiencing ``a lot of stress'' the previous day and 20\%
+reported daily loneliness \cite{gallup2024}.  The World Health Organization
+(WHO) classifies burn-out in ICD-11 as an occupational phenomenon resulting
+from chronic workplace stress that has not been successfully managed,
+characterised by exhaustion, mental distance or cynicism, and reduced
+professional efficacy \cite{who_burnout}.  Joint WHO/International Labour
+Organization estimates attribute 745{,}000 deaths from ischaemic heart
+disease and stroke in 2016 to working at least 55 hours per week
+\cite{pega2021}.  Meanwhile, exposure analyses estimate that large language
+models could affect at least 10\% of the tasks of roughly 80\% of the U.S.
+workforce \cite{eloundou2024}, and survey evidence through the end of 2025
+shows workers' concern about losing their own job to artificial intelligence
+doubling within a year, from about 5\% to just over 10\%
+\cite{bracha2026}.  As artificial intelligence becomes increasingly capable
+of thinking, human intelligence becomes increasingly desperate for the
+ability to stop thinking.
+
+This paper studies that desperation as an architecture.  We ask a question
+that is deliberately unfair and therefore diagnostic: if a human being were
+a sequence-transduction model, what mechanism would minimise the
+\textit{observed expression} of anxiety at the lowest immediate cost?  The
+answer supplied by the title is alcohol.  The answer supplied by the
+experiments is that the question was wrong.
+
+Three contributions follow.  First, we define the \Distiller{}, a complete
+parody of the Transformer in which Questions, Knowledge, and Vulnerability
+replace Query, Key, and Value, and eight anxiety heads process career,
+financial, AI-replacement, relationship, social-comparison, existential,
+aging, and Monday anxiety in parallel.  Second, we construct a transparent,
+reproducible synthetic panel and estimate it with the standard toolkit of
+applied microeconometrics and biostatistics: linear regression with
+cluster-robust standard errors, binary and proportional-odds logistic
+models, Poisson, negative-binomial (NB2), and zero-inflated Poisson count
+models, a discrete-time hazard model, fixed effects, mediation analysis,
+and paired counterfactual ablation.  Third, we show that the headline
+result is an artefact of the evaluation horizon.  The Alcohol module wins
+on Friday evening, loses on Monday morning, and is dominated at both
+horizons by interventions that change the input rather than the worker's
+awareness of the input.
+
+A disclosure is required before the joke proceeds.\footnote{This is a
+satirical research paper.  The Calloway Institute for Artificial
+Intelligence and Human Studies is fictional.  All worker-level observations,
+sentence pairs, and corporate statements analysed below are synthetic data
+generated from the explicit process in Appendix~A; no human subjects were
+recruited and no alcohol was administered.  Nothing in this paper is a
+medical finding or a drinking recommendation.  For scale, WHO estimates
+that alcohol consumption was attributable for 2.6 million deaths in 2019,
+4.7\% of all deaths worldwide \cite{who_alcohol2024}.  The mechanism named
+``Alcohol'' below is a fictional shielding coefficient $\alpha\in[0,1]$,
+not a dose of ethanol.}
+The serious claim of the paper is not about alcohol.  It is about metrics.
+When a measure becomes a target, it ceases to be a good measure
+\cite{strathern1997}; when a quantitative indicator is used for
+decision-making, it becomes subject to corruption pressures
+\cite{campbell1979}.  A workplace that measures complaints rather than
+conditions will reliably produce fewer complaints.  It may do so by
+improving conditions, or by teaching the encoder to stop reporting them.
+Our model formalises the second route, prices it, and then extends the
+observation window until the bill arrives.
+
+\begin{table*}[t]
+\caption{The Transformer and the Distiller: a controlled substitution.}
+\label{tab:mapping}
+\centering
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Dimension & Attention Is All You Need \cite{vaswani2017} & Alcohol Is All You Need (this paper) \\
+\midrule
+Core mechanism & Attention & Alcohol (fictional shielding $\alpha$) \\
+Architecture & Transformer & \Distiller{} \\
+Research object & Artificial intelligence & Human intelligence \\
+Objective & Improve information processing & Reduce willingness to process information \\
+Core task & Machine translation & Human emotion translation \\
+Input & Tokens & Anxiety \\
+Output & Prediction & Temporary indifference \\
+Optimisation target & Minimise prediction error & Minimise attention to reality \\
+Hardware & GPU & One human brain \\
+Primary bottleneck & Computational cost & Cost of living \\
+Long-run failure mode & Generalisation & Monday morning \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Background}
+
+\subsection{From Attention to Over-Attention}
+Attention mechanisms were introduced to relieve sequence models of the
+burden of compressing an entire input into a single fixed-length vector
+\cite{bahdanau2015}, and the Transformer removed recurrence altogether,
+allowing every position to attend to every other position in constant
+sequential depth \cite{vaswani2017}.  Knowledge distillation, in which a
+compact student model is trained to imitate a larger teacher
+\cite{hinton2015}, supplies our architecture with its name and its pun:
+\textit{distillation} is simultaneously what the AI industry does to models
+and what the beverage industry does to grain.
+
+We posit the \textit{Over-Attention Hypothesis}: in an economy of
+continuous model releases, public peer comparison, and permanent
+reachability, the binding constraint on human performance is not
+insufficient attention but attention that cannot be switched off.  The
+hypothesis is consistent with established occupational-health models.  The
+job demand--control model predicts strain when high demands meet low
+decision latitude \cite{karasek1979}; the effort--reward imbalance model
+predicts strain when high effort is met by low reward \cite{siegrist1996};
+conservation-of-resources theory predicts stress when valued resources are
+threatened or lost \cite{hobfoll1989}; and appraisal theory locates stress
+in the evaluated relationship between person and environment rather than in
+the stimulus alone \cite{lazarus1984}.  Maslach and Leiter similarly treat
+burnout as a prolonged response to chronic interpersonal stressors on the
+job \cite{maslach2016}.  None of these theories recommends shielding the
+appraisal while leaving demands, rewards, and resources unchanged.  That
+recommendation emerges only from a defective objective function, which is
+precisely what we intend to exhibit.
+
+On the technology side, automation research distinguishes tasks that
+machines substitute from tasks that automation creates or complements
+\cite{acemoglu2019}, and field evidence shows generative AI raising the
+productivity of customer-support agents, with the largest gains for the
+least experienced workers \cite{brynjolfsson2025}.  Productivity, however,
+is not the same variable as security.  If machines were originally designed
+to reduce human workload, why are humans working harder to avoid being
+replaced by them?  The \Distiller{} is what a worker builds when the gains
+from attention accrue to the firm and the costs of attention accrue to the
+worker.
+
+\subsection{Legacy Architectures for Anxiety}
+Table~\ref{tab:legacy} summarises the model families that preceded ours.
+Each was state of the art at producing the symptom it was later blamed for.
+Recurrent models cannot forget; convolutional corporate networks pool all
+local information upward to a single manager; generative models hallucinate
+disasters that have not occurred and then charge the worker for insuring
+against them.  The common defect is sequential processing: anxiety arrives
+one notification at a time, and the worker must wait for the full sequence
+before discovering that the sequence has no end.
+
+\begin{table}[t]
+\caption{Legacy architectures (satirical reinterpretations).}
+\label{tab:legacy}
+\centering
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Model & Reinterpretation & Principal defect \\
+\midrule
+RNN & Recurrent Negative & Replays past failures \\
+    & Narratives & \\
+LSTM & Long Short-Term & Cannot forget an \\
+     & Misery & embarrassment from 2014 \\
+CNN & Corporate Neural & All nodes report \\
+    & Network & to the manager \\
+GAN & Generative Anxiety & Generates disasters \\
+    & Network & that have not happened \\
+RLHF & Reinforcement Learning & Effort increases \\
+     & from Human Frustration & the anxiety reward \\
+MoE & Mixture of & Parents, manager, and \\
+    & Expectations & society route jointly \\
+RAG & Retrieval-Augmented & Retrieves evidence \\
+    & Guilt & of prior failure \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Model Architecture}
+The \Distiller{} follows the encoder--decoder structure of
+\cite{vaswani2017} with one architectural addition: a bypass connection
+carrying the objective problem index around the shielding module, directly
+into the next-morning state.  The bypass is visible in
+Fig.~\ref{fig:distiller}.  It is excluded from the original objective
+function, which is the entire problem.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{../figures/fig1_distiller.pdf}
+\caption{The \Distiller{} architecture.  Reality inputs are encoded into an
+existential anxiety vector, processed by multi-head Alcohol, and decoded
+into socially acceptable corporate language.  The metric observes complaints
+on Friday evening.  The bypass connection, carrying objective problems and
+sleep loss into the next-morning state, is not represented in that metric.}
+\label{fig:distiller}
+\end{figure*}
+
+\subsection{Encoder and Decoder Stacks}
+The encoder maps reality inputs---an AI product launch, a layoff
+memorandum, a peer's promotion announcement, a bank balance, Sunday night,
+a manager's message reading ``Are you there?'', and one more open-source
+project that appears to automate the worker's job---into a unified
+\textit{Existential Anxiety Vector} $\mathbf{e}\in\mathbb{R}^{d_{\text{model}}}$:
+\begin{equation}
+\mathbf{e} = \mathrm{Encoder}(\mathbf{x}_1,\ldots,\mathbf{x}_n),
+\qquad d_{\text{model}} = 512 \text{ (nominal).}
+\label{eq:encoder}
+\end{equation}
+The decoder converts internal states into language that can survive a
+meeting.  Representative transductions include ``I do not know what I am
+worth'' $\rightarrow$ ``I'm fine''; ``I am afraid of being replaced by AI''
+$\rightarrow$ ``AI is an exciting opportunity''; ``I no longer wish to
+work'' $\rightarrow$ ``Happy Monday!''; and ``I need this salary''
+$\rightarrow$ ``I am passionate about this industry.''  Section~VI evaluates
+both translation directions formally.
+
+\subsection{Alcohol}
+We redefine the three inputs to scaled dot-product attention.  $Q$ is a
+matrix of existential \textbf{Q}uestions, $K$ a matrix of \textbf{K}nowledge
+about reality, and $V$ a matrix of human \textbf{V}ulnerability.
+
+\subsubsection{Scaled Dot-Product Alcohol}
+\begin{equation}
+\mathrm{Alcohol}(Q,K,V) =
+\mathrm{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d_k}}\right) V (1-\alpha),
+\label{eq:alcohol}
+\end{equation}
+where $d_k$ is the cognitive dimension and $\alpha\in[0,1]$ is the fictional
+consciousness-shielding coefficient.  Note what \eqref{eq:alcohol} does
+not contain: any term that reduces $Q$, improves $K$, or repairs the world
+that generated either.  The mechanism scales the \textit{perceived} output.
+Reality is passed through unchanged, on the bypass connection, at full
+precision.
+
+\subsubsection{Multi-Head Alcohol}
+Following the eight-head design of the original model, we run eight anxiety
+heads in parallel (Fig.~\ref{fig:mechanism}):
+\begin{align}
+\mathrm{head}_i &= \mathrm{Alcohol}(QW_i^Q, KW_i^K, VW_i^V), \\
+\mathrm{MultiHead} &= \mathrm{Concat}(\mathrm{head}_1,\ldots,\mathrm{head}_8)W^O.
+\label{eq:multihead}
+\end{align}
+The heads specialise in career, financial, AI-replacement, relationship,
+social-comparison, existential, aging, and Monday anxiety.  Their learned
+attention patterns are visualised in Fig.~\ref{fig:heatmap}: the financial
+head attends overwhelmingly to the bank balance, the AI-replacement head to
+model launches and open-source replacements, the social-comparison head to
+the peer announcement, and the Monday head to Sunday night and the rent due
+date.  After projection through $W^O$, the concatenated representation
+compresses to a single token of natural language: ``Whatever.''
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{../figures/fig2_alcohol_mechanism.pdf}
+\caption{(a) Scaled dot-product Alcohol.  Questions are matched against
+Knowledge; the resulting distribution weights Vulnerability and is scaled by
+$(1-\alpha)$.  (b) Multi-head Alcohol with $h=8$ anxiety heads, projected to
+a single output token.}
+\label{fig:mechanism}
+\end{figure*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../figures/fig4_heatmap.pdf}
+\caption{Anxiety attention by head (row-normalised, simulated).  Each head
+specialises in the trigger that the corresponding life domain supplies most
+reliably.  The Monday head is the only head whose two largest weights fall
+on a time of week and a billing date.}
+\label{fig:heatmap}
+\end{figure}
+
+\subsubsection{Applications of Alcohol in Our Model}
+The mechanism is applied in three configurations.  \textit{Self-Alcohol}
+allows a worker to reflect on their own life at reduced resolution.
+\textit{Masked Self-Alcohol} prevents positions from attending to future
+uncertainty, at the cost of also preventing them from attending to the
+future.  \textit{Cross-Alcohol} allows multiple workers to attend to one
+another's complaints, establishing the emotional correlation structure
+known in the literature as ``drinks after work'' and in this paper as a
+shared encoder state.
+
+\subsection{Position-wise Feed-Forward Networks}
+Each position is processed by the same two-layer network,
+\begin{equation}
+\mathrm{FFN}(x) = \max(0, xW_1 + b_1)W_2 + b_2,
+\label{eq:ffn}
+\end{equation}
+which models the nonlinear expansion of small stimuli.  At 23:00 a manager
+sends the message ``one small thing.''  After two layers of transformation,
+in the presence of information asymmetry and a power gradient, the
+representation is ``my career may be over.''  The expansion factor
+$d_{\text{ff}}/d_{\text{model}}=4$ is, if anything, conservative.
+
+\subsection{Embeddings and Softmax}
+Corporate tokens embed into a space in which semantic neighbours are
+revealing: \textit{optimisation} is close to \textit{layoffs},
+\textit{flexibility} to \textit{permanent availability}, \textit{ownership}
+to \textit{unaccompanied liability}, \textit{competitive salary} to
+\textit{salary withheld}, \textit{AI transformation} to \textit{reassessment
+of whether you need to exist}, \textit{we are family} to \textit{additional
+unpaid obligations}, and \textit{quick meeting} to a duration drawn from a
+heavy-tailed distribution.  The decoder softmax is temperature-controlled by
+$\alpha$: as shielding rises, probability mass concentrates on ``I'm fine,''
+independently of the encoder state.  Section~VI-B estimates this
+concentration as a binary logistic model.
+
+\subsection{Positional Encoding}
+Because the architecture contains no recurrence, position in the week and
+month must be injected explicitly.  We use
+\begin{equation}
+PE(t) = \sin\!\left(\frac{2\pi t}{7}\right)
+        + \lambda\cos\!\left(\frac{2\pi t}{30}\right),
+\qquad \lambda = 0.55,
+\label{eq:pe}
+\end{equation}
+with $t$ in days, superimposing the seven-day work cycle on the
+approximately thirty-day rent and billing cycle (Fig.~\ref{fig:positional}).
+The encoding is not learned.  It is imposed by the calendar and the lease,
+neither of which accepts gradient updates.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{../figures/fig3_positional.pdf}
+\caption{(a) Positional encoding \eqref{eq:pe}: weekly and monthly cycles
+superimposed; dashed lines mark Sunday nights.  (b) Simulated willingness
+to exist in the workplace by weekday, with 95\% confidence intervals.  The
+minimum is Monday, the maximum Saturday, and the steepest descent is Sunday
+evening, when the encoding anticipates the sequence to come.}
+\label{fig:positional}
+\end{figure*}
+
+\section{Why Alcohol}
+Table~\ref{tab:complexity} compares candidate anxiety-management mechanisms
+by computational complexity, in the spirit of the original paper's
+comparison of self-attention, recurrence, and convolution.  Career change
+is quadratic in the number of life variables that must be simultaneously
+re-solved.  Financial freedom is $O(\infty)$ for most workers, in the
+technical sense that the algorithm does not terminate.  Continuous learning
+is cubic and lifelong, because the target distribution moves.  Meditation
+is linear but requires the worker to attend to precisely the input the
+worker is trying to escape.  Resignation is $O(1)$ and immediate, with a
+constant factor denominated in rent.
+
+Alcohol is also $O(1)$.  It requires no sequential operations, connects any
+question to indifference in a single step, and---this is the property on
+which the entire result depends---the evaluation metric does not inspect
+the bypass connection.  We therefore state the paper's central methodological
+warning as a proposition.
+
+\begin{table}[t]
+\caption{Complexity of anxiety-management mechanisms (satirical).}
+\label{tab:complexity}
+\centering
+\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+Mechanism & Complexity & Time cost & Faces reality? \\
+\midrule
+Career change & $O(n^2)$ & Months & Yes \\
+Financial freedom & $O(\infty)$ & Unknown & Yes \\
+Continuous learning & $O(n^3)$ & Lifelong & Yes \\
+Meditation & $O(n)$ & Ongoing & Yes \\
+Resignation & $O(1)$ & Immediate & Yes (rent) \\
+Alcohol & $O(1)$ & Temporary & Not measured \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textit{Proposition 1 (Defective Objective).} Let the evaluation metric be
+the expression of anxiety observed within a short window $W$, and let a
+mechanism scale perceived anxiety by $(1-\alpha)$ while leaving objective
+conditions unchanged and degrading a state variable (sleep) that is
+realised after $W$ closes.  Then the mechanism is optimal under the metric
+for every $\alpha>0$, and its measured advantage is increasing in the
+damage it exports outside $W$.
+
+The proposition is trivial, which is why it is dangerous.  It requires no
+malice, no conspiracy, and no alcohol.  It requires only a dashboard with a
+short window.  Sections~V and VI instantiate the proposition with numbers,
+because a trivial proposition with numbers is called a result, and results
+are what dashboards display.
+
+\section{Training}
+\subsection{Training Data and Batching}
+Our corpus is WMT 2026, \textit{Workplace Misery Translation}, a synthetic
+benchmark constructed for this paper.  It comprises three components: (i) a
+panel of \Nworkers{} simulated workers observed for \Nweeks{} weeks
+(\Nobs{} worker-weeks), with worker traits (manager toxicity, rent burden,
+AI exposure, job insecurity, workload, social support, income adequacy),
+weekly shocks (AI-news intensity, manager messages, rent due dates), the
+shielding coefficient $\alpha$, sleep, perceived and objective anxiety,
+next-morning anxiety, functioning, a count of anxious intrusions, and
+discrete decoder outputs; (ii) 3{,}600 simulated sentence pairs for each
+translation direction; and (iii) 1{,}800 simulated corporate statements for
+constituency parsing.  Sentence pairs are batched by length and by the
+number of euphemisms per clause.  No real worker, email, or statement
+appears anywhere in the corpus.  Appendix~A gives the full data-generating
+process (DGP) with parameter values; the simulation seed is 20261222 and
+the generating code accompanies this manuscript.
+
+Table~\ref{tab:descriptive} reports descriptive statistics.  Mean perceived
+anxiety on Friday evening is \PerceivedMean{}, below the objective problem
+index of \ObjectiveMean{}, because the Alcohol module is active
+($\alpha>0.12$) in \AlphaShare\% of worker-weeks with mean
+$\bar\alpha=\AlphaMean{}$.  Mean next-morning anxiety is \MorningMean{},
+above both.  The count of anxious intrusions has mean \CountMean{} and
+variance \CountVar{}, a variance-to-mean ratio above five, which already
+rejects the Poisson restriction before any model is fitted; \CountZero\%
+of worker-weeks record zero intrusions, a share too small to motivate
+zero-inflation as the primary specification.  These two moments---overdispersion
+without excess zeros---select the negative binomial in advance, as
+Section~VI-C confirms.
+
+\begin{table*}[t]
+\caption{Descriptive statistics, synthetic panel (\Nobs{} worker-weeks,
+\Nworkers{} simulated workers, \Nweeks{} weeks).}
+\label{tab:descriptive}
+\centering
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Variable & Mean & SD & 25th pct. & Median & 75th pct. \\
+\midrule
+\input{table_descriptive.tex}
+\end{tabular}
+\end{table*}
+
+\subsection{Hardware and Schedule}
+Training was performed on one human brain (biological architecture,
+selectively unreliable memory, coffee power supply, air-conditioning
+cooling) over a schedule beginning in childhood, with retirement date
+unknown.  The synthetic panel itself was generated and estimated on a
+single CPU core; all models below converge in seconds.  The asymmetry
+between the cost of simulating a worker and the cost of being one is noted
+without further comment.
+
+\subsection{Optimizer}
+We optimise with ADAM, here reinterpreted as \textit{Adaptive Denial of
+Adult Misery}, after \cite{kingma2015}.  The loss is
+\begin{equation}
+\mathcal{L} = \mathcal{L}_{\text{career}} + \mathcal{L}_{\text{finance}}
+            + \mathcal{L}_{\text{existence}},
+\label{eq:loss}
+\end{equation}
+where each term measures the \textit{observable expression} of the
+corresponding pressure.  Under \eqref{eq:loss}, a worker who has solved a
+problem and a worker who has stopped mentioning it receive identical
+scores.  The optimiser cannot distinguish them, because the loss cannot.
+This is Proposition~1 expressed as a training objective.
+
+\subsection{Regularization}
+Four regularisers are applied.  \textit{Dropout} \cite{srivastava2014}
+randomly removes meaningless social obligations during training.
+\textit{Label smoothing} relabels ``failure'' as ``growth experience,''
+preventing the model from assigning probability one to despair.
+\textit{Early stopping} terminates the working day.  \textit{Gradient
+clipping} bounds the update when the manager's message arrives, replacing
+the unconstrained response with the token ``Received.''  None of these
+regularisers touches the bypass connection.
+
+\subsection{Estimands and Statistical Models}
+Because the data are synthetic and the DGP is known, our estimands are
+unusually honest: we can compare each estimator against the parameter it
+purports to recover, and we can compute exact paired counterfactuals by
+re-simulating the same workers under alternative regimes with common random
+numbers.  Five model families are estimated.
+
+\textit{Linear regression.}  For outcome $y_{it}$ of worker $i$ in week $t$,
+\begin{equation}
+y_{it} = \beta_0 + \beta_1\alpha_{it} + \mathbf{x}_{it}^{\top}\boldsymbol{\gamma}
+         + \varepsilon_{it},
+\label{eq:ols}
+\end{equation}
+estimated by OLS with standard errors clustered by worker
+\cite{cameron2015}.  Outcomes are evening perceived anxiety, the objective
+problem index, next-morning anxiety, and functioning.  A stacked
+specification interacts $\alpha$ with a next-morning indicator to test the
+horizon reversal directly, and a within-worker fixed-effects specification
+absorbs all time-invariant worker heterogeneity.
+
+\textit{Discrete choice.}  The decoder output ``I'm fine'' is modelled by
+binary logistic regression,
+\begin{equation}
+\Pr(\text{fine}_{it}=1) = \Lambda(\beta_0 + \beta_1\alpha_{it}
++ \mathbf{x}_{it}^{\top}\boldsymbol{\gamma}),
+\label{eq:logit}
+\end{equation}
+and the five-point temporary-indifference score by a proportional-odds
+ordinal logistic model \cite{mccullagh1989}.  We report odds ratios (OR)
+with 95\% confidence intervals and, for the binary model, the area under
+the ROC curve.
+
+\textit{Count regression.}  Anxious intrusions $c_{it}$ are modelled as
+Poisson, NB2, and zero-inflated Poisson (ZIP):
+\begin{align}
+c_{it} &\sim \mathrm{Poisson}(\mu_{it}), &
+\log\mu_{it} &= \beta_0 + \beta_1\alpha_{it}
++ \mathbf{x}_{it}^{\top}\boldsymbol{\gamma}, \label{eq:poisson}\\
+\mathrm{Var}(c_{it}) &= \mu_{it} + \delta\mu_{it}^2
+&& \text{(NB2)}, \label{eq:nb}
+\end{align}
+with $\delta$ the overdispersion parameter.  Models are compared by AIC,
+BIC, and calibration across predicted deciles \cite{cameron2013}.
+
+\textit{Discrete-time hazard.}  Monday collapse---the first week in which
+the worker's decoder fails and a resignation fantasy is emitted---is
+modelled on the person-period file (\Nhaz{} observations, \Nevents{}
+events) by logistic regression with week indicators, following
+\cite{singer1993}:
+\begin{equation}
+\log\frac{h_{it}}{1-h_{it}} = \theta_t + \beta_1\alpha_{it}
++ \mathbf{x}_{it}^{\top}\boldsymbol{\gamma}.
+\label{eq:hazard}
+\end{equation}
+
+\textit{Mediation and ablation.}  Sleep is examined as a mediator of the
+$\alpha\rightarrow$ next-morning path by the product-of-coefficients
+method with cluster bootstrap confidence intervals \cite{imai2010},
+controlling the objective problem index.  Finally, nine regimes---Base,
+Big, w/o Alcohol, w/o Manager, w/o Rent pressure, w/o AI News, + Paid
+Leave, + Financial Security, and + All Structural---are re-simulated for
+the identical worker population with common random numbers, so that regime
+differences are paired counterfactuals rather than cross-sectional
+comparisons.  In a synthetic world this is the cleanest identification
+available, and it is the comparison the dashboard never runs.
+
+\section{Results}
+\subsection{The Horizon Reversal in Linear Models}
+Table~\ref{tab:regression} and Fig.~\ref{fig:forest} present the central
+result.  In the evening perceived-anxiety regression, a unit increase in
+$\alpha$ is associated with \BetaAlphaEvening{} anxiety points
+(cluster-robust SE in parentheses), the largest coefficient in the model and
+the empirical basis for the paper's title.  In the objective-problem
+regression, the same coefficient is \BetaAlphaObjective{}: shielding does
+not reduce rent, workload, or insecurity, and because workers activate the
+module precisely when structural anxiety is high, the naive association is
+positive.  In the next-morning regression the coefficient is
+\BetaAlphaMorning{}, and in the functioning regression
+\BetaAlphaFunction{}.  The stacked specification estimates the
+$\alpha\times$next-morning interaction at \BetaHorizonInteraction{} points:
+the entire evening advantage, and more, is repaid by morning.  Fig.~\ref{fig:horizon}
+traces the trajectories from Friday 18:00 to Monday 06:00; the evaluation
+window in which the \Distiller{} (Base) wins is the shaded region, and it
+closes before midnight.  Fig.~\ref{fig:dose} shows the dose--response by
+$\alpha$ bin: perceived anxiety is markedly lower at high shielding (with a
+non-monotone left tail reflecting selection into activation), the
+objective index is flat to rising, next-morning anxiety rises, and functioning falls.  There
+is no interior optimum at which the worker is better off; there is only a
+choice of which outcome the dashboard displays.
+
+The remaining coefficients behave as the occupational-health literature
+would predict, which is the point of building the DGP from that literature.
+Manager toxicity, rent burden, AI exposure, job insecurity, and workload
+all raise anxiety at both horizons; social support and income adequacy
+reduce it.  A manager message (``Are you there?'') and an AI-news shock
+each add several points on contact.  Unlike $\alpha$, none of the
+structural coefficients changes sign between evening and morning.  Only the
+masking mechanism does that, because only the masking mechanism is a
+function of the evaluation window.
+
+\begin{table*}[t]
+\caption{OLS regressions on the synthetic panel.  Cluster-robust standard
+errors by simulated worker in parentheses.  $^{***}p<0.001$,
+$^{**}p<0.01$, $^{*}p<0.05$.  The $\alpha$ coefficient is negative only for
+the outcome measured inside the evaluation window.}
+\label{tab:regression}
+\centering
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+& Perceived anxiety & Objective problems & Next-morning anxiety & Functioning \\
+& (Friday evening) & (bypass index) & (Monday) & (higher = better) \\
+\midrule
+\input{table_regression.tex}
+\end{tabular}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../figures/fig7_forest.pdf}
+\caption{OLS coefficients with 95\% confidence intervals for evening
+perceived anxiety (teal) and next-morning anxiety (red).  Every structural
+regressor keeps its sign across horizons.  Only $\alpha$ reverses.}
+\label{fig:forest}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../figures/fig5_horizon.pdf}
+\caption{Perceived-anxiety trajectories from Friday evening to Monday
+morning under three regimes (paired synthetic counterfactuals).  The shaded
+region is the conventional evaluation window.  The Base model wins inside
+it and loses outside it; the structural variant wins everywhere.}
+\label{fig:horizon}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../figures/fig6_dose.pdf}
+\caption{Dose--response by $\alpha$ bin in the synthetic panel.  Perceived
+anxiety is lower at high shielding; objective problems are not; next-morning
+anxiety rises and functioning falls.  The four curves are one mechanism
+observed at four points in its accounting cycle.}
+\label{fig:dose}
+\end{figure}
+
+\subsection{Discrete Choice: The Decoder Learns to Say ``I'm Fine''}
+Table~\ref{tab:discrete} reports the discrete models.  In the binary
+logistic model, a unit increase in $\alpha$ multiplies the odds that the
+decoder outputs ``I'm fine'' by \ORFineAlpha{} (AUC \LogitAUC{}), holding
+structural conditions constant.  Manager toxicity and job insecurity also
+raise the odds of the output, because the decoder has learned which
+audiences punish honesty; social support lowers them, because supported
+workers can afford the truth.  The proportional-odds model for temporary
+indifference gives an odds ratio of \ORIndiffAlpha{} for $\alpha$: shielding
+does not merely change what the worker says, it moves the entire latent
+distribution toward not caring, which the loss function \eqref{eq:loss}
+records as success.  A dashboard counting complaints would report a
+workforce in recovery.  A dashboard counting anything else would not.
+
+\subsection{Count Models: Anxious Intrusions Are Overdispersed}
+The Poisson model estimates an incidence rate ratio (IRR) of
+\IRRPoissonAlpha{} for $\alpha$ on Monday-morning anxious intrusions and
+phone checks.  It is also badly misspecified.  The NB2 model estimates a
+nearly identical IRR of \IRRNBAlpha{} with overdispersion
+$\hat\delta=\NBDispersion{}$, and improves AIC from \PoissonAIC{} to
+\NBAIC{}, a difference of \DeltaAICNBPoisson{} points that leaves no
+ambiguity about the count distribution.  The zero-inflated Poisson, despite
+its additional inflation equation, reaches only \ZIPAIC{}: the zeros are
+not a separate regime of workers who never check their phones, they are
+the left tail of a dispersed count process, exactly as the descriptive
+moments in Section~V-A suggested.  Fig.~\ref{fig:counts} shows the fit:
+Poisson under-predicts both zeros and the right tail, NB2 tracks the
+observed frequencies, and NB2 calibration across predicted deciles lies on
+the 45-degree line.  The substantive reading is that shielding exports
+anxiety into a count process with a long right tail---most Mondays are
+merely bad, and some Mondays contain forty checks of a phone that has not
+vibrated.
+
+\begin{table*}[t]
+\caption{Discrete models on the synthetic panel: binary logistic (decoder
+output), proportional-odds ordinal logistic (indifference), Poisson and NB2
+count models (anxious intrusions), and discrete-time hazard logistic
+(Monday collapse).  Entries are odds ratios or incidence rate ratios with
+95\% confidence intervals.  $^{***}p<0.001$, $^{**}p<0.01$, $^{*}p<0.05$.}
+\label{tab:discrete}
+\centering
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+& ``I'm fine'' & Indifference & Intrusions & Intrusions & Monday collapse \\
+& (logistic OR) & (ordinal OR) & (Poisson IRR) & (NB2 IRR) & (hazard OR) \\
+\midrule
+\input{table_discrete.tex}
+\end{tabular}}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{../figures/fig8_counts.pdf}
+\caption{(a) Observed frequency distribution of anxious intrusions against
+Poisson and NB2 predicted frequencies.  Poisson misses both tails; NB2
+does not.  (b) NB2 calibration by predicted decile, with 95\% confidence
+intervals.}
+\label{fig:counts}
+\end{figure*}
+
+\subsection{Discrete-Time Hazard: Monday Collapse}
+In the person-period hazard model \eqref{eq:hazard}, $\alpha$ carries an
+odds ratio of \ORHazardAlpha{} for first Monday collapse, conditional on
+survival to the current week and on structural covariates.  Manager
+toxicity, rent burden, and job insecurity raise the hazard; social support
+lowers it.  Fig.~\ref{fig:hazard} plots cumulative incidence by $\alpha$
+tercile: the curves separate early and never reconverge, because collapse
+is an absorbing state in the person-period file even though, in the panel,
+the worker is required to attend the following Monday anyway.  The hazard
+model thus formalises a familiar organisational fact: the resignation
+fantasy is not the resignation.  It is the event the dashboard cannot see,
+occurring in the worker the dashboard reports as fine.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../figures/fig10_hazard.pdf}
+\caption{Cumulative Monday-collapse incidence by mean $\alpha$ tercile
+(synthetic person-period data, \Nhaz{} observations, \Nevents{} events).}
+\label{fig:hazard}
+\end{figure}
+
+\subsection{Human Translation}
+Table~\ref{tab:translation} and Fig.~\ref{fig:translation}(a) evaluate the
+two translation tasks on 3{,}600 simulated sentence pairs per direction.
+We report semantic preservation, corporate acceptability, and H-BLEU, a
+simulated proxy defined as $100\sqrt{\text{semantic}\times\text{corporate}}$,
+in homage to \cite{papineni2002} and with no claim to be BLEU.  Legacy
+recurrent architectures perform poorly in both directions, as expected of
+models that cannot forget the source sentence.  Removing Alcohol improves
+semantic preservation and damages corporate acceptability: the unshielded
+worker translates accurately and unemployably.  The Base and Big
+\Distiller{}s reverse the trade, gaining acceptability by spending
+semantics.  The structural variant dominates both, because a worker whose
+conditions have improved has less to hide and therefore less to mistranslate.
+Representative outputs are unchanged from the outline of this research
+programme: ``We are streamlining operations'' $\rightarrow$ ``Some of you
+are losing your jobs''; ``AI will empower our employees'' $\rightarrow$
+``We are calculating how many employees we still need''; ``I have no idea
+what I am doing'' $\rightarrow$ ``We are exploring innovative solutions'';
+``I need money'' $\rightarrow$ ``I am looking for new challenges.''
+
+\begin{table*}[t]
+\caption{Human-translation results (simulated sentence pairs, $n=3{,}600$
+per direction; bootstrap 95\% CIs for H-BLEU).  H-BLEU is a simulated proxy,
+$100\sqrt{\text{semantic preservation}\times\text{corporate acceptability}}$,
+not BLEU.}
+\label{tab:translation}
+\centering
+\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+& \multicolumn{3}{c}{Corporate $\rightarrow$ Human} &
+  \multicolumn{3}{c}{Human $\rightarrow$ Corporate} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Model & Semantic & Corporate & H-BLEU & Semantic & Corporate & H-BLEU \\
+\midrule
+\input{table_translation.tex}
+\end{tabular}
+\end{table*}
+
+\subsection{Model Variations and Ablations}
+Table~\ref{tab:ablation} and Fig.~\ref{fig:ablation} report the paired
+counterfactual ablations: the identical simulated population re-run under
+nine regimes with common random numbers.  Three findings stand out.
+
+First, scale does not help.  The Big \Distiller{}---a larger existential
+crisis with the same shielding technology---is worse than Base at every
+horizon.  Capacity applied to the wrong objective is not progress; it is a
+bigger model of the same evening.
+
+Second, removing Alcohol is a trade, not a cure.  Evening perceived anxiety
+rises from \BaseEvening{} to \NoAlcEvening{}, which the dashboard records
+as a failure, while next-morning anxiety falls from \BaseMorning{} to
+\NoAlcMorning{} and functioning rises.  Any organisation evaluating the
+intervention on Friday night will reinstate the module by Monday.  This is
+Proposition~1 with a procurement process.
+
+Third, structural interventions dominate.  Removing the manager, removing
+rent pressure, adding paid leave, or adding financial security each improve
+\textit{both} horizons simultaneously, something the Alcohol module cannot
+do at any setting of $\alpha$.  The fully structural regime reduces evening
+anxiety to \StructEvening{}, next-morning anxiety to \StructMorning{}, and
+raises functioning from \BaseFunction{} to \StructFunction{}, with the
+Alcohol module switched off entirely.  Surprisingly, removing the primary
+sources of anxiety proved more effective than suppressing awareness of
+their existence.  The sentence is funny because it is a theorem about the
+DGP and, we suspect, not only about the DGP.
+
+\begin{table*}[t]
+\caption{Paired counterfactual ablations (identical simulated population,
+common random numbers; morning-anxiety differences versus Base with paired
+bootstrap 95\% CIs).  Lower anxiety and intrusions are better; higher
+functioning is better.}
+\label{tab:ablation}
+\centering
+\small
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Regime & $\bar\alpha$ & Evening & Objective & Next-morning &
+Functioning & Intrusions & $\Delta$ Morning vs.\ Base \\
+\midrule
+\input{table_ablation.tex}
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{../figures/fig9_ablation.pdf}
+\caption{Ablations under two evaluation horizons.  The Alcohol module is
+the only component whose removal makes the evening worse and the morning
+better.  Every structural intervention improves both.}
+\label{fig:ablation}
+\end{figure*}
+
+\subsection{Corporate Constituency Parsing}
+Finally, we evaluate constituency parsing of corporate statements on 1{,}800
+simulated statements.  Given ``Artificial intelligence will enable our
+organization to achieve greater efficiency while creating new opportunities
+for everyone,'' the parser must identify who gains efficiency, who gains
+opportunity, who bears the transition cost, and who ``everyone'' refers to.
+Table~\ref{tab:parsing} and Fig.~\ref{fig:translation}(b) show accuracy by
+question.  All models parse the efficiency clause reasonably and the cost
+clause poorly.  On the referent of ``everyone,'' the Base \Distiller{}
+achieves accuracy below 20\%: the pronoun has no antecedent in the training
+data, because in the training data it never had one.  The structural
+variant, trained under conditions in which costs are assigned rather than
+diffused, recovers much of the cost clause and part of the pronoun.  The
+remaining error is not a modelling failure.  It is the correct parse of a
+sentence designed to have no parse.
+
+\begin{table}[t]
+\caption{Corporate constituency parsing accuracy (\%, simulated statements,
+$n=1{,}800$).}
+\label{tab:parsing}
+\centering
+\footnotesize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Model & Efficiency & Opportunity & Cost & ``Everyone'' & Mean \\
+\midrule
+\input{table_parsing.tex}
+\end{tabular}}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{../figures/fig11_translation_parsing.pdf}
+\caption{(a) Human-translation H-BLEU proxy by model variant and direction,
+with bootstrap 95\% confidence intervals.  (b) Corporate constituency
+parsing accuracy by question.  ``Everyone'' is the hardest constituent in
+the corpus, for reasons that are not statistical.}
+\label{fig:translation}
+\end{figure*}
+
+\subsection{Robustness: Fixed Effects, Mediation, and Selection}
+Table~\ref{tab:robustness} collects the checks that a sceptical reviewer
+should demand, adapted to a world in which the truth is known.  Within-worker
+fixed effects, which absorb all stable worker heterogeneity, estimate the
+$\alpha$ coefficient at \FEAlphaEvening{} for evening anxiety and
+\FEAlphaMorning{} for next-morning anxiety, close to the DGP values of
+$-16$ and $+7.4$ (direct plus sleep-mediated) respectively.  The objective
+index, whose true $\alpha$ coefficient is zero, still returns
+\FEAlphaObjective{} under fixed effects, because activation responds to
+weekly structural shocks that fixed effects cannot absorb.  We report this
+failure deliberately: it is the synthetic analogue of every observational
+study in which people drink, scroll, or resign \textit{because} the week
+was bad, and the estimator attributes the week to the coping mechanism.
+Mediation analysis decomposes the morning association into a direct path
+and an indirect path through sleep of \MediationIndirect{} points
+(cluster-bootstrap 95\% CI [\MediationLo{}, \MediationHi{}]), roughly a
+third of the decomposed total: $\alpha$ is associated with \BetaAlphaSleep{} hours of
+sleep per unit, and sleep is the bypass connection with a coefficient.
+The count-model comparison (Poisson \PoissonAIC{}, ZIP \ZIPAIC{}, NB2
+\NBAIC{} AIC) and the horizon interaction
+(\BetaHorizonInteraction{} points) complete the picture.  No specification
+rescues the module.  The specifications merely disagree about the size of
+the repayment.
+
+\begin{table}[t]
+\caption{Robustness summary (synthetic panel).  True DGP values in
+brackets where defined.}
+\label{tab:robustness}
+\centering
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+Check & Estimate \\
+\midrule
+FE $\alpha$, evening anxiety & \FEAlphaEvening{} [true $-16$] \\
+FE $\alpha$, next-morning anxiety & \FEAlphaMorning{} [true $\approx+7.4$] \\
+FE $\alpha$, objective index & \FEAlphaObjective{} [true $0$] \\
+$\alpha\times$morning interaction & \BetaHorizonInteraction{} points \\
+Sleep mediation (indirect) & \MediationIndirect{} [\MediationLo{}, \MediationHi{}] \\
+$\alpha\rightarrow$sleep & \BetaAlphaSleep{} hours \\
+Count AIC: Poisson / ZIP / NB2 & \PoissonAIC{} / \ZIPAIC{} / \NBAIC{} \\
+NB2 overdispersion $\hat\delta$ & \NBDispersion{} \\
+Logistic AUC (``I'm fine'') & \LogitAUC{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+The \Distiller{} is a joke with a standard error.  Its purpose is to make a
+familiar organisational pathology impossible to unsee once formalised: a
+system that measures the expression of distress inside a short window will
+select for mechanisms that suppress expression, export costs outside the
+window, and leave the generating conditions untouched.  Alcohol is the
+title's candidate mechanism because it is the oldest and most honest one;
+the same architecture is implemented, with different $\alpha$, by
+engagement surveys fielded after the bonus announcement, wellness
+programmes that teach breathing inside a burning building, dashboards that
+count tickets closed rather than problems solved, and AI deployments whose
+productivity gains are booked in the quarter and whose displacement anxiety
+is booked nowhere.  The mechanism is interchangeable.  The defective
+objective is the contribution.
+
+Three limitations bound the claim.  First, the data are synthetic by
+design.  Every coefficient in Section~VI recovers a parameter we inserted,
+and the paper's empirical content is therefore arithmetic, not evidence
+about real workers or real alcohol.  The real-world anchors are the cited
+external statistics---engagement and stress \cite{gallup2024}, long working
+hours \cite{pega2021}, AI task exposure \cite{eloundou2024}, job-loss fear
+\cite{bracha2026}, and alcohol-attributable mortality
+\cite{who_alcohol2024}---and the occupational-health theory
+\cite{karasek1979,siegrist1996,hobfoll1989,maslach2016} from which the DGP's
+signs were taken.  A reader who wants the real effect of alcohol on anxiety
+should consult that literature, which does not support the title.
+
+Second, the structural interventions in our ablations are costless to
+implement in simulation and expensive in life.  Removing the manager is a
+counterfactual, not a management technique; removing rent pressure is a
+housing policy, not a wellness benefit.  The ablation ranking is therefore
+a statement about where anxiety is generated, not a procurement list.  It
+does, however, discipline the conversation: interventions that change
+inputs dominate interventions that change awareness, at both horizons, in
+every specification we estimated.  Organisations that fund only the second
+kind should be required to say so in those words.
+
+Third, the model omits adaptation.  Real workers renegotiate, exit, organise,
+retrain, and occasionally discover that the feared replacement was a
+spreadsheet with a marketing department.  Our hazard model records the
+resignation fantasy but not the resignation, and our panel requires every
+worker to return on Monday.  A dynamic model with exit would attenuate some
+coefficients and sharpen others; it would not change the sign of the bypass
+connection.
+
+The policy implication is narrow and testable in any organisation that
+measures people: extend the window.  Evaluate the intervention on Monday,
+not Friday; count the intrusions, not only the complaints; parse the cost
+clause of your own announcements and name the referent of ``everyone.''
+Above all, when a metric improves while its generating conditions do not,
+ask which module absorbed the difference, and what it charges for the
+service.  In our simulation the charge was sleep.  In general it is
+whatever the dashboard was built not to see.
+
+\section{Conclusion}
+In 2017, we taught machines how to pay attention.  In 2026, we began
+searching for ways to stop paying attention ourselves.  This paper built
+that search into an architecture, estimated it with the full apparatus of
+discrete and regression modelling, and watched it succeed on Friday evening
+and fail on Monday morning, in every specification, at every dose, under
+every ablation that left the generating conditions intact.  Alcohol is not
+all you need.  It is what a defective objective selects when the window is
+short and the bypass connection is unmeasured.
+
+Perhaps the most important question of artificial intelligence is what
+humans will be allowed to do with the time it saves.  The Transformer
+reduced the cost of attention for machines.  Whether the dividend is paid
+to workers as time, security, and rent they can afford---or retained as
+efficiency while the workers purchase shielding by the unit---is not a
+modelling question.  It is the question the parsing task could not answer,
+because the sentence was written to avoid it: who is ``everyone''?
+
+We leave this question to future work.  Future work, unlike the present
+authors, is invited to answer it before Monday.
+
+\section*{Acknowledgment}
+The authors thank their employers for continuously providing new training
+data, their landlords for maintaining a stable loss function, and the
+artificial intelligence research community for ensuring that our anxiety
+remains state of the art.  Any resemblance between the simulated workers
+and the reader is the reader's own positional encoding.
+
+\begin{thebibliography}{24}
+
+\bibitem{vaswani2017}
+A. Vaswani \textit{et al.}, ``Attention is all you need,'' in
+\textit{Advances in Neural Information Processing Systems}, vol. 30, 2017.
+arXiv:1706.03762.
+
+\bibitem{gallup2024}
+Gallup, \textit{State of the Global Workplace: 2024 Report}. Washington,
+DC, USA: Gallup, Inc., 2024.
+
+\bibitem{who_burnout}
+World Health Organization, ``Burn-out an occupational phenomenon,''
+Departmental news, May 28, 2019.
+
+\bibitem{pega2021}
+F. Pega \textit{et al.}, ``Global, regional, and national burdens of
+ischemic heart disease and stroke attributable to exposure to long working
+hours for 194 countries, 2000--2016,'' \textit{Environment International},
+vol. 154, Art. no. 106595, 2021.
+
+\bibitem{eloundou2024}
+T. Eloundou, S. Manning, P. Mishkin, and D. Rock, ``GPTs are GPTs: Labor
+market impact potential of LLMs,'' \textit{Science}, vol. 384, no. 6702,
+pp. 1306--1308, 2024.
+
+\bibitem{bracha2026}
+A. Bracha, R. Hagler, and J. Tang, ``Workers' perspectives on artificial
+intelligence: Productivity gains and job-loss fears,'' Federal Reserve Bank
+of Boston, Current Policy Perspectives 26-8, Sep. 2026.
+
+\bibitem{who_alcohol2024}
+World Health Organization, \textit{Global Status Report on Alcohol and
+Health and Treatment of Substance Use Disorders}. Geneva, Switzerland:
+WHO, 2024.
+
+\bibitem{strathern1997}
+M. Strathern, ```Improving ratings': Audit in the British university
+system,'' \textit{European Review}, vol. 5, no. 3, pp. 305--321, 1997.
+
+\bibitem{campbell1979}
+D. T. Campbell, ``Assessing the impact of planned social change,''
+\textit{Evaluation and Program Planning}, vol. 2, no. 1, pp. 67--90, 1979.
+
+\bibitem{bahdanau2015}
+D. Bahdanau, K. Cho, and Y. Bengio, ``Neural machine translation by jointly
+learning to align and translate,'' in \textit{Proc. Int. Conf. Learn.
+Representations (ICLR)}, 2015. arXiv:1409.0473.
+
+\bibitem{hinton2015}
+G. Hinton, O. Vinyals, and J. Dean, ``Distilling the knowledge in a neural
+network,'' arXiv:1503.02531, 2015.
+
+\bibitem{karasek1979}
+R. A. Karasek, ``Job demands, job decision latitude, and mental strain:
+Implications for job redesign,'' \textit{Administrative Science Quarterly},
+vol. 24, no. 2, pp. 285--308, 1979.
+
+\bibitem{siegrist1996}
+J. Siegrist, ``Adverse health effects of high-effort/low-reward
+conditions,'' \textit{Journal of Occupational Health Psychology}, vol. 1,
+no. 1, pp. 27--41, 1996.
+
+\bibitem{hobfoll1989}
+S. E. Hobfoll, ``Conservation of resources: A new attempt at conceptualizing
+stress,'' \textit{American Psychologist}, vol. 44, no. 3, pp. 513--524,
+1989.
+
+\bibitem{lazarus1984}
+R. S. Lazarus and S. Folkman, \textit{Stress, Appraisal, and Coping}. New
+York, NY, USA: Springer, 1984.
+
+\bibitem{maslach2016}
+C. Maslach and M. P. Leiter, ``Understanding the burnout experience: Recent
+research and its implications for psychiatry,'' \textit{World Psychiatry},
+vol. 15, no. 2, pp. 103--111, 2016.
+
+\bibitem{acemoglu2019}
+D. Acemoglu and P. Restrepo, ``Automation and new tasks: How technology
+displaces and reinstates labor,'' \textit{Journal of Economic Perspectives},
+vol. 33, no. 2, pp. 3--30, 2019.
+
+\bibitem{brynjolfsson2025}
+E. Brynjolfsson, D. Li, and L. R. Raymond, ``Generative AI at work,''
+\textit{Quarterly Journal of Economics}, vol. 140, no. 2, pp. 889--942,
+2025.
+
+\bibitem{kingma2015}
+D. P. Kingma and J. Ba, ``Adam: A method for stochastic optimization,'' in
+\textit{Proc. Int. Conf. Learn. Representations (ICLR)}, 2015.
+arXiv:1412.6980.
+
+\bibitem{srivastava2014}
+N. Srivastava, G. Hinton, A. Krizhevsky, I. Sutskever, and R. Salakhutdinov,
+``Dropout: A simple way to prevent neural networks from overfitting,''
+\textit{Journal of Machine Learning Research}, vol. 15, pp. 1929--1958,
+2014.
+
+\bibitem{cameron2015}
+A. C. Cameron and D. L. Miller, ``A practitioner's guide to
+cluster-robust inference,'' \textit{Journal of Human Resources}, vol. 50,
+no. 2, pp. 317--372, 2015.
+
+\bibitem{mccullagh1989}
+P. McCullagh and J. A. Nelder, \textit{Generalized Linear Models}, 2nd ed.
+London, U.K.: Chapman and Hall, 1989.
+
+\bibitem{cameron2013}
+A. C. Cameron and P. K. Trivedi, \textit{Regression Analysis of Count Data},
+2nd ed. Cambridge, U.K.: Cambridge Univ. Press, 2013.
+
+\bibitem{singer1993}
+J. D. Singer and J. B. Willett, ``It's about time: Using discrete-time
+survival analysis to study duration and the timing of events,''
+\textit{Journal of Educational Statistics}, vol. 18, no. 2, pp. 155--195,
+1993.
+
+\bibitem{imai2010}
+K. Imai, L. Keele, and D. Tingley, ``A general approach to causal mediation
+analysis,'' \textit{Psychological Methods}, vol. 15, no. 4, pp. 309--334,
+2010.
+
+\bibitem{papineni2002}
+K. Papineni, S. Roukos, T. Ward, and W.-J. Zhu, ``BLEU: A method for
+automatic evaluation of machine translation,'' in \textit{Proc. 40th Annu.
+Meeting Assoc. Comput. Linguistics (ACL)}, 2002, pp. 311--318.
+
+\end{thebibliography}
+
+\appendices
+\section{Data-Generating Process}
+All data are synthetic.  Worker traits are independent standard normals
+(manager toxicity, rent burden, AI exposure, job insecurity, workload,
+social support, income adequacy) with a worker random effect
+$u_i\sim\mathcal{N}(0,4.5^2)$.  Weekly structural anxiety is
+\begin{align}
+S_{it} = 47 &+ 6.8\,\text{mgr}_i + 5.6\,\text{rent}_i + 4.7\,\text{ai}_i
++ 4.9\,\text{insec}_i \nonumber\\
+&+ 3.8\,\text{load}_i - 3.6\,\text{supp}_i - 2.8\,\text{inc}_i + u_i
+\nonumber\\
+&+ 2.6\,\text{news}_{it} + 3.4\,\text{msg}_{it} + 2.2\,\text{rentdue}_t
++ \epsilon_{it},
+\end{align}
+with $\epsilon_{it}\sim\mathcal{N}(0,3.2^2)$.  Activation probability rises
+with $S_{it}$ and Friday socialising; conditional on activation,
+$\alpha_{it}=0.18+0.78\,\mathrm{Beta}(2.3,2.0)$, otherwise
+$\alpha_{it}=0.12\,\mathrm{Beta}(1.2,4.0)$.  Outcomes are
+\begin{align}
+\text{sleep}_{it} &= 7.45 - 0.95\alpha_{it} - 0.018(S_{it}-47)
+\nonumber\\
+&\quad + 0.18\,\text{supp}_i + \eta_{it},\\
+\text{perceived}_{it} &= S_{it} - 16\alpha_{it} + \nu_{it},\\
+\text{objective}_{it} &= S_{it} + \omega_{it}
+\quad(\alpha\text{ coefficient } 0),\\
+\text{morning}_{it} &= S_{it} + 3 + 5.2\alpha_{it}
+\nonumber\\
+&\quad - 2.3(\text{sleep}_{it}-7.45) + \xi_{it},\\
+\text{functioning}_{it} &= 84 - 0.34(\text{morning}_{it}-50)
+- 5.5\alpha_{it} \nonumber\\
+&\quad + 1.6\,\text{supp}_i + \zeta_{it}.
+\end{align}
+Intrusions are negative binomial with mean
+$\exp(1.52+0.017(S_{it}-47)+0.30\alpha_{it}+0.24\,\text{msg}_{it}
++0.16\,\text{news}_{it}-0.10\,\text{supp}_i)$ and size $r=2.3$
+($\delta=1/r\approx0.43$).  ``I'm fine'' is Bernoulli with logit
+$-1.05+2.15\alpha_{it}+0.028(S_{it}-47)+0.35\,\text{msg}_{it}$.
+Indifference is a latent logistic variable
+$-0.35+2.35\alpha_{it}+0.018(S_{it}-47)-0.28\,\text{supp}_i$ cut at
+$(-1.35,-0.25,0.85,1.95)$.  Monday collapse is Bernoulli with logit
+$-3.55+0.034(S_{it}-47)+0.48\alpha_{it}+0.30\,\text{msg}_{it}
+-0.24\,\text{supp}_i$, recorded at first occurrence.  Translation scores
+and parsing correctness are generated from variant-specific logistic
+latent variables with sentence/statement difficulty, as documented in the
+accompanying code.  Ablations re-simulate the same population with common
+random numbers, modifying the named input (e.g., manager toxicity truncated
+at $-1$, $\alpha\equiv0$, paid leave subtracting 13 structural points in
+weeks 6--7) and nothing else.
+
+\section{Additional Results}
+The full coefficient vectors for every model, including intercepts and
+week indicators, are in the accompanying \texttt{results.json}; the
+simulated panel is in \texttt{simulated\_panel.csv.gz}.  Two patterns
+deserve note.  First, the ZIP inflation equation loads positively on
+$\alpha$ yet the model still loses to NB2 by roughly 30{,}000 AIC points:
+zero-inflation is the wrong kind of flexibility for this count process, a
+result that generalises to any dashboard that invents a special category
+for the observations it cannot explain.  Second, the hazard week indicators
+are jointly flat: Monday collapse risk does not decline with tenure in the
+panel, because the panel, like the job, renews the same week indefinitely.
+Experience, in this DGP, is not a regulariser.
+
+\section{Reproducibility and Disclosure}
+This manuscript was typeset with the IEEEtran class in conference mode.
+All figures, tables, and in-text statistics are generated by a single
+script (\texttt{code/analysis.py}, seed 20261222) using NumPy, SciPy,
+pandas, and Matplotlib; estimators (OLS with cluster-robust variance,
+logistic, proportional-odds, Poisson, NB2, ZIP, discrete-time hazard,
+fixed effects, mediation bootstrap) are implemented in that script so the
+supplement has no hidden dependencies.  In-text numbers are inserted from
+generated macros, not transcribed, so the text cannot drift from the
+tables.  The author and institute are as given in the originating outline;
+the institute is fictional and the author is a recruiter in the embodied-AI
+industry, which is to say a person whose day job is helping firms hire the
+people who build the automation the simulated workers fear.  That is the
+last layer of the joke, and it is not simulated.
+
+\end{document}

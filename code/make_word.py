@@ -36,7 +36,7 @@ tex = tex.replace("\\end{tabular}}", "\\end{tabular}")
 
 # --- title / author for Pandoc metadata ---
 tex = re.sub(r"\\title\{.*?\n\}\n", r"\\title{Alcohol Is All You Need: The Distiller Architecture for Human Anxiety Translation Under a Defective Short-Horizon Objective}" + "\n", tex, flags=re.S)
-tex = re.sub(r"\\author\{.*?\}\}\n", r"\\author{Josiah C. Calloway and Jiachen Jiang}" + "\n", tex, flags=re.S)
+tex = re.sub(r"\\author\{.*?\}\}\n", r"\\author{Josiah C. Calloway, yara_yu and Jiachen Jiang}" + "\n", tex, flags=re.S)
 tex = tex.replace("\\maketitle\n",
                   "\\begin{center}\n\\textit{Calloway Institute for Artificial Intelligence and Human Studies}\\\\\nShanghai, China\n\\end{center}\n")
 

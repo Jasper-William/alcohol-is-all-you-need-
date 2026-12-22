@@ -9,7 +9,7 @@
 *The Distiller Architecture for Human Anxiety Translation
 Under a Defective Short-Horizon Objective*
 
-Josiah C. Calloway & Jiachen Jiang
+Josiah C. Calloway, yara_yu & Jiachen Jiang
 
 Calloway Institute for Artificial Intelligence and Human Studies, Shanghai
 
@@ -166,7 +166,7 @@ outline.md 最初的大纲——一切的源头
   title  = {Alcohol Is All You Need: The Distiller Architecture for
             Human Anxiety Translation Under a Defective
             Short-Horizon Objective},
-  author = {Calloway, Josiah C. and Jiang, Jiachen},
+  author = {Calloway, Josiah C. and yara_yu and Jiang, Jiachen},
   year   = {2026},
   note   = {Satirical paper (大喝理论). Synthetic data only;
             not peer reviewed.},
